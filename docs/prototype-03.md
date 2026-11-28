@@ -1,0 +1,5 @@
+# Prototype 03 — contrôles et figures
+Référence : School, spécification V0.4, commit 72c488d0c9ba95af2dfadf3f04cb18aed146224f.
+Contrôles physiques par KeyboardEvent.code : WASD sur QWERTY / ZQSD sur AZERTY ; Q/E physiques pour tourner (A/E sur AZERTY). Flèches également. Souris gauche : déplacement relatif du bras ; droite : orbite ; Maj+droite ou milieu : panoramique. Tactile : sélecteur bras/caméra, boutons de déplacement/rotation et zoom.
+Trois silhouettes procédurales lissées et galbées, matériau commun ; sélection sans reset de la pose ni de la physique. Les variantes ne définissent pas anatomiquement les identités de genre. Référence image partagée inaccessible : formes interprétées à partir de la description. Pas de modèle commercial externe ni d'animation de marche.
+Tests manuels à faire : formes et silhouette, changement de figure en cours de jeu, maintien des touches, relâchement/perte de focus, interactions sur mobile, caméra indépendante, sortie de champ et retour au repos. Physique non modifiée.
