@@ -38,24 +38,29 @@ export function makeMannequin(scene){
 
 // Procedural gait: phase advances by actual distance, not by key presses.
 // Two-link leg IK preserves thigh/shin lengths; swing foot lifts, stance foot stays low.
-function walk(phase,amount,dx,dz){
+function walk(phase,amount){
  const p=profiles[current]||profiles.nonbinary;
  for(const l of legs){
-  const q=phase+(l.s===1?Math.PI:0);
-  const stride=Math.cos(q)*.19*amount;
-  const lift=Math.max(0,Math.sin(q))*.085*amount;
+  const q=((phase/(2*Math.PI)+(l.s===1?.5:0))%1+1)%1;
+  // 60% stance, 40% swing. Forward is local -Z, independent of camera.
+  const stance=q<.6,u=stance?q/.6:(q-.6)/.4;
+  const stride=.23*amount;
+  const z=stance?-stride+2*stride*u:stride*Math.cos(Math.PI*u);
+  const lift=stance?0:.10*amount*Math.sin(Math.PI*u)**1.4;
   const h=v(l.s*p.hip*.59,.93,0);
-  const ankle=v(l.s*.13+dx*stride,.09+lift,dz*stride);
-  const d=ankle.clone().sub(h),dist=Math.min(.855,Math.max(.05,d.length()));
+  const ankle=v(l.s*.13,.09+lift,z);
+  const d=ankle.clone().sub(h),dist=Math.min(.859,Math.max(.05,d.length()));
   const axis=d.normalize(),a=.425,b=.435;
   ankle.copy(h).addScaledVector(axis,dist);
   const along=(a*a-b*b+dist*dist)/(2*dist);
-  const bend=v(dx,0,dz);bend.addScaledVector(axis,-bend.dot(axis));
-  if(bend.lengthSq()<1e-8)bend.set(0,0,-1);
-  bend.normalize();
+  const bend=v(0,0,-1);bend.addScaledVector(axis,-bend.dot(axis)).normalize();
   const knee=h.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));
   pose(l.thigh,h,knee);pose(l.calf,knee,ankle);l.knee.position.copy(knee);
-  l.foot.position.copy(ankle).add(v(0,-.032,-.055));
+  const pitch=amount*(stance?(u<.18?.16*(1-u/.18):u>.76?-.27*(u-.76)/.24:0):-.27*Math.cos(Math.PI*u));
+  l.foot.rotation.x=pitch;
+  const footOffset=v(0,-.032,-.055).applyAxisAngle(v(1,0,0),pitch);
+  l.foot.position.copy(ankle).add(footOffset);
+  l.foot.position.y=Math.max(l.foot.position.y,Math.sqrt((.058*Math.cos(pitch))**2+(.13*Math.sin(pitch))**2));
  }
 }
  function update(local){const delta=local.clone().sub(shoulder),len=Math.min(.59,Math.max(.09,delta.length()));const dir=delta.lengthSq()>1e-8?delta.normalize():v(0,-1,0);hand.position.copy(shoulder).addScaledVector(dir,len);const mid=shoulder.clone().add(hand.position).multiplyScalar(.5);const bend=v(0,-1,.3);bend.addScaledVector(dir,-bend.dot(dir));if(bend.lengthSq()<1e-8)bend.set(1,0,0);bend.normalize();mid.addScaledVector(bend,Math.sqrt(Math.max(0,.30*.30-len*len/4)));elbow.position.copy(mid);pose(upper,shoulder,mid);pose(lower,mid,hand.position);hand.quaternion.setFromUnitVectors(v(0,1,0),hand.position.clone().sub(mid).normalize());marker.position.copy(hand.position);root.updateMatrixWorld(true);return hand.getWorldPosition(new T.Vector3());}

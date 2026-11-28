@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
-import {makeMannequin} from './mannequin.js?v=05fix1';
+import {makeMannequin} from './mannequin.js?v=06walk';
 export function makeScene(host,canvas,state,setGesture,toggle){
 const scene=new T.Scene();scene.background=new T.Color(0x252928);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
@@ -47,17 +47,31 @@ else if(drag==='orbit'){az=clamp(az-dx*.008,-1.45,1.45);el=clamp(el+dy*.008,.12,
 else if(drag==='pan'){const scale=5/(host.clientHeight*zoom);const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion),up=new T.Vector3(0,1,0).applyQuaternion(cam.quaternion);target.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale);target.x=clamp(target.x,-3,3);target.y=clamp(target.y,0,3);target.z=clamp(target.z,-3,3);cameraUpdate();}
 renderer.domElement.style.cursor=drag?'grabbing':'crosshair';});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>drag=null);
-function moveBody(horizontal,forward,dt){const right=new T.Vector3(Math.cos(az),0,-Math.sin(az)),front=new T.Vector3(-Math.sin(az),0,-Math.cos(az));const d=right.multiplyScalar(horizontal).addScaledVector(front,forward);if(d.lengthSq()>1)d.normalize();state.bodyX=clamp(state.bodyX+d.x*dt*1.45,-.4,2.8);state.bodyZ=clamp(state.bodyZ+d.z*dt*1.45,1.65,2.65);}
-let gaitPhase=0,gaitBlend=0,gaitX=0,gaitZ=-1,lastBodyX=state.bodyX,lastBodyZ=state.bodyZ;
+function moveBody(horizontal,forward,dt){
+ const right=new T.Vector3(Math.cos(az),0,-Math.sin(az)),front=new T.Vector3(-Math.sin(az),0,-Math.cos(az));
+ const d=right.multiplyScalar(horizontal).addScaledVector(front,forward);if(d.lengthSq()>1)d.normalize();
+ const nx=clamp(state.bodyX+d.x*dt*1.25,-.4,2.8),nz=clamp(state.bodyZ+d.z*dt*1.25,1.65,2.65);
+ const dx=nx-state.bodyX,dz=nz-state.bodyZ;
+ if(Math.hypot(dx,dz)>1e-5){
+  const desired=Math.atan2(-dx,-dz);
+  const error=Math.atan2(Math.sin(desired-state.yaw),Math.cos(desired-state.yaw));
+  const turn=clamp(error,-dt*13,dt*13);
+  state.yaw+=turn;
+  // Turn toward the intended direction before taking a full stride.
+  const advance=Math.max(0,Math.cos(error-turn));
+  state.bodyX+=dx*advance;state.bodyZ+=dz*advance;
+ }
+}
+let gaitPhase=0,gaitBlend=0,lastBodyX=state.bodyX,lastBodyZ=state.bodyZ;
 function animateWalk(dt){
  const dx=state.bodyX-lastBodyX,dz=state.bodyZ-lastBodyZ;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;
  const distance=Math.hypot(dx,dz),speed=dt>0?distance/dt:0;
- if(distance>1e-5&&distance<.15){gaitPhase=(gaitPhase+distance/.76*2*Math.PI)%(2*Math.PI);const c=Math.cos(state.yaw),sn=Math.sin(state.yaw);gaitX=(c*dx-sn*dz)/distance;gaitZ=(sn*dx+c*dz)/distance;}
+ if(distance>1e-5&&distance<.15)gaitPhase=(gaitPhase+distance/.77*2*Math.PI)%(2*Math.PI);
  const target=speed>.025&&distance<.15?Math.min(1,speed/.8):0;
  gaitBlend+=(target-gaitBlend)*(1-Math.exp(-dt*13));if(gaitBlend<.005)gaitBlend=0;
- mannequin.walk?.(gaitPhase,gaitBlend,gaitX,gaitZ);
+ mannequin.walk?.(gaitPhase,gaitBlend);
 }
-function resetWalk(){gaitPhase=gaitBlend=0;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;mannequin.walk?.(0,0,0,-1);}
+function resetWalk(){gaitPhase=gaitBlend=0;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;mannequin.walk?.(0,0);}
 function adjustZoom(factor){zoom=clamp(zoom*factor,.55,2.5);cameraUpdate();}
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,2.5);cameraUpdate();},{passive:false});
 resetCamera();
