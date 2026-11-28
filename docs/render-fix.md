@@ -1,0 +1,2 @@
+# Correctif affichage
+Signalement : scène 3D absente après ajout de la marche. Cause exacte non reproduite. Hypothèse : modules de versions différentes en cache ou exception de rendu. Versionner les imports liés, rendre la marche optionnelle en cas de module ancien, effectuer un premier rendu avant de masquer le message de chargement, afficher les exceptions et maintenir le fallback 2D. Crédit demandé : inspired by bennmane. Vérification navigateur nécessaire.

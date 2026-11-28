@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
-import {makeMannequin} from './mannequin.js';
+import {makeMannequin} from './mannequin.js?v=05fix1';
 export function makeScene(host,canvas,state,setGesture,toggle){
 const scene=new T.Scene();scene.background=new T.Color(0x252928);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(renderer.domElement);
@@ -55,9 +55,9 @@ function animateWalk(dt){
  if(distance>1e-5&&distance<.15){gaitPhase=(gaitPhase+distance/.76*2*Math.PI)%(2*Math.PI);const c=Math.cos(state.yaw),sn=Math.sin(state.yaw);gaitX=(c*dx-sn*dz)/distance;gaitZ=(sn*dx+c*dz)/distance;}
  const target=speed>.025&&distance<.15?Math.min(1,speed/.8):0;
  gaitBlend+=(target-gaitBlend)*(1-Math.exp(-dt*13));if(gaitBlend<.005)gaitBlend=0;
- mannequin.walk(gaitPhase,gaitBlend,gaitX,gaitZ);
+ mannequin.walk?.(gaitPhase,gaitBlend,gaitX,gaitZ);
 }
-function resetWalk(){gaitPhase=gaitBlend=0;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;mannequin.walk(0,0,0,-1);}
+function resetWalk(){gaitPhase=gaitBlend=0;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;mannequin.walk?.(0,0,0,-1);}
 function adjustZoom(factor){zoom=clamp(zoom*factor,.55,2.5);cameraUpdate();}
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,2.5);cameraUpdate();},{passive:false});
 resetCamera();
