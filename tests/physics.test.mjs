@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import * as P from '../src/physics.js';
+P.reset();const rest=P.points();assert.equal(rest.length,16);assert.ok(P.settled());P.input(210,130,true);for(let i=0;i<90;i++)P.step();assert.notDeepEqual(P.points(),rest);P.input(0,0,false);for(let i=0;i<1200;i++)P.step();assert.ok(P.settled());assert.deepEqual(P.points(),rest);P.reset();assert.deepEqual(P.points(),rest);console.log('Physics checks passed');

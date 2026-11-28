@@ -1,0 +1,2 @@
+# Règles
+Préserver la séparation scène / capteur virtuel / physique. Ne pas modifier le moteur source Interaction. Indiquer toute adaptation et sa raison. Garder les affirmations publiques distinctes des validations matérielles. Ne pas copier les notes privées de School. Tests avant toute affirmation de validation.
