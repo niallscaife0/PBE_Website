@@ -13,9 +13,9 @@ function ball(r,m,x,y,z){return mesh(new T.SphereGeometry(r,20,12),m,x,y,z);}
 function link(a,b,r,m){const o=mesh(new T.CylinderGeometry(r,r,1,12),m,0,0,0);updateLink(o,a,b);return o;}
 function updateLink(o,a,b){const v=new T.Vector3().subVectors(b,a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=v.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());}
 const V=(x,y,z)=>new T.Vector3(x,y,z);
-box(8,.08,6,mat(0x454b48),0,-.04,0);box(5.8,3.8,.12,white,0,1.9,-2.9);
+box(8,.08,6,mat(0x454b48),0,-.04,0);box(4.25,2.79,.12,white,0,1.395,-2.9);
 const screenTex=new T.CanvasTexture(canvas);screenTex.colorSpace=T.SRGBColorSpace;screenTex.minFilter=T.LinearFilter;
-const screen=mesh(new T.PlaneGeometry(3.6,2.7),new T.MeshBasicMaterial({map:screenTex}),0,2,-2.827);
+const screen=mesh(new T.PlaneGeometry(2.64,1.98),new T.MeshBasicMaterial({map:screenTex}),0,1.45,-2.827);
 const laminate=document.createElement('canvas');laminate.width=256;laminate.height=128;const lc=laminate.getContext('2d');lc.fillStyle='#c9b99a';lc.fillRect(0,0,256,128);for(let i=0;i<130;i++){lc.strokeStyle=i%2?'#bba98b55':'#e8dbc455';lc.beginPath();lc.moveTo(0,i);lc.lineTo(256,i+Math.sin(i)*2);lc.stroke();}const wood=new T.CanvasTexture(laminate);wood.colorSpace=T.SRGBColorSpace;const top=new T.MeshStandardMaterial({map:wood,roughness:.7});box(2.6,.065,1.2,top,-1.7,.95,.8);const steel=new T.MeshStandardMaterial({color:0x858b8e,metalness:.35,roughness:.48});for(const x of [-2.85,-.55])for(const z of [.3,1.3]){mesh(new T.CylinderGeometry(.035,.035,.92,16),steel,x,.46,z);box(.10,.035,.10,dark,x,.02,z);}box(2.3,.055,.055,steel,-1.7,.80,.3);box(2.3,.055,.055,steel,-1.7,.80,1.3);
 const projector=box(.85,.25,.65,white,-2.35,1.11,.75);for(let i=0;i<9;i++)box(.025,.11,.008,dark,-2.69+i*.045,1.11,1.079);const lens=mesh(new T.CylinderGeometry(.13,.13,.06,24),mat(0x242729),-2.35,1.19,.40);lens.rotation.x=Math.PI/2;
 const powerButton=ball(.052,mat(0x369c80),-2.12,1.25,.9);
@@ -23,21 +23,21 @@ const device=box(.65,.27,.54,mat(0x343938),-1.1,1.12,.8);box(.63,.018,.52,mat(0x
 const plug=box(.14,.11,.18,gray,-1.5,1.04,1.27);
 let cable=null;function cableUpdate(){if(cable){scene.remove(cable);cable.geometry.dispose();}const end=state.connected?V(-1.94,1.12,.96):V(-1.5,1.04,1.27);plug.position.copy(end);const curve=new T.CatmullRomCurve3([V(-1.42,1.12,.93),V(-1.55,1.04,1.22),V(-1.8,1.04,1.25),end]);cable=mesh(new T.TubeGeometry(curve,20,.025,8,false),dark,0,0,0);}
 let oldConnected=null;
-const beamGeo=new T.BufferGeometry();const o=V(-2.35,1.19,.4),corners=[V(-1.8,.65,-2.82),V(1.8,.65,-2.82),V(1.8,3.35,-2.82),V(-1.8,3.35,-2.82)];const verts=[];for(let i=0;i<4;i++)verts.push(...o.toArray(),...corners[i].toArray(),...corners[(i+1)%4].toArray());beamGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3));const beam=mesh(beamGeo,new T.MeshBasicMaterial({color:0xb8edc9,transparent:true,opacity:.035,side:T.DoubleSide,depthWrite:false}),0,0,0);
+const beamGeo=new T.BufferGeometry();const o=V(-2.35,1.19,.4),corners=[V(-1.32,.46,-2.82),V(1.32,.46,-2.82),V(1.32,2.44,-2.82),V(-1.32,2.44,-2.82)];const verts=[];for(let i=0;i<4;i++)verts.push(...o.toArray(),...corners[i].toArray(),...corners[(i+1)%4].toArray());beamGeo.setAttribute('position',new T.Float32BufferAttribute(verts,3));const beam=mesh(beamGeo,new T.MeshBasicMaterial({color:0xb8edc9,transparent:true,opacity:.035,side:T.DoubleSide,depthWrite:false}),0,0,0);
 const fieldGeo=new T.BufferGeometry();const fv=[];const origin=V(-1.1,1.16,1.08),fc=[V(-1.9,.45,2.7),V(.9,.45,2.7),V(.9,2.3,2.7),V(-1.9,2.3,2.7)];for(let i=0;i<4;i++)fv.push(...origin.toArray(),...fc[i].toArray(),...fc[(i+1)%4].toArray());fieldGeo.setAttribute('position',new T.Float32BufferAttribute(fv,3));const field=mesh(fieldGeo,new T.MeshBasicMaterial({color:0x42c8a4,transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false}),0,0,0);const edges=new T.LineSegments(new T.EdgesGeometry(fieldGeo),new T.LineBasicMaterial({color:0x42c8a4,transparent:true,opacity:.6}));scene.add(edges);
 const mannequin=makeMannequin(scene),{root,hand,chest,pieces}=mannequin;
-const target=new T.Vector3(0,1.3,-.4);let az=Math.atan2(7,8.4),el=Math.atan2(4.2,Math.hypot(7,8.4)),zoom=1;
+const target=new T.Vector3(0,1.05,-.25);let az=Math.atan2(7,8.4),el=Math.atan2(4.2,Math.hypot(7,8.4)),zoom=1;
 function cameraUpdate(){const r=11.8;cam.position.set(target.x+r*Math.sin(az)*Math.cos(el),target.y+r*Math.sin(el),target.z+r*Math.cos(az)*Math.cos(el));cam.lookAt(target);cam.zoom=zoom;cam.updateProjectionMatrix();cam.updateMatrixWorld();}
-function resetCamera(){target.set(0,1.3,-.4);az=Math.atan2(7,8.4);el=Math.atan2(4.2,Math.hypot(7,8.4));zoom=1;cameraUpdate();}
+function resetCamera(){target.set(0,1.05,-.25);az=Math.atan2(7,8.4);el=Math.atan2(4.2,Math.hypot(7,8.4));zoom=1;cameraUpdate();}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ray=new T.Raycaster(),ndc=new T.Vector2(),hit=new T.Vector3(),ground=new T.Plane(new T.Vector3(0,1,0),0),dragPlane=new T.Plane();let drag=null,lastX=0,lastY=0,offset=new T.Vector3();
 function cast(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,cam);}
 function handUpdate(){mannequin.setVariant(state.variant);root.position.set(state.bodyX,0,state.bodyZ);root.rotation.y=state.yaw;root.updateMatrixWorld(true);return mannequin.update(V(mannequin.shoulder.x+(state.x-.5)*.95, .95+state.y*.75,-.28));}
 function sample(){const p=handUpdate(),depth=p.z-1.08,t=depth/1.62;if(t<=0||t>1)return {x:0,y:0,active:false};const left=-1.1+(-1.9+1.1)*t,right=-1.1+(.9+1.1)*t,bottom=1.16+(.45-1.16)*t,top=1.16+(2.3-1.16)*t;const x=(p.x-left)/(right-left),y=(p.y-bottom)/(top-bottom);return {x,y,active:x>=0&&x<=1&&y>=0&&y<=1};}
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
-renderer.domElement.addEventListener('pointerdown',e=>{if(drag||e.button>2)return;cast(e);lastX=e.clientX;lastY=e.clientY;
+renderer.domElement.addEventListener('pointerdown',e=>{if(drag||e.button>2)return;host.focus({preventScroll:true});cast(e);lastX=e.clientX;lastY=e.clientY;
 const touch=e.pointerType==='touch';
-if(e.button===2||e.button===1||(touch&&state.touchMode==='camera'))drag=e.shiftKey||e.button===1?'pan':'orbit';
+if(e.button===2||e.button===1||state.touchMode==='camera')drag=e.shiftKey||e.button===1?'pan':'orbit';
 else {const obj=ray.intersectObjects([plug,powerButton,projector,device])[0]?.object;
 if(obj===powerButton||obj===projector){toggle('powered');return;}if(obj===plug||obj===device){toggle('connected');return;}drag='hand';}
 renderer.domElement.setPointerCapture(e.pointerId);e.preventDefault();});

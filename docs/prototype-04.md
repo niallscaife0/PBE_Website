@@ -1,0 +1,2 @@
+# Prototype 04 — interface progressive
+Conserver toutes les commandes et les trois figures Homme / Femme / Non-binaire, notice We accept everybody. Barre installation compacte, indication contextuelle, modes Interagir / Observer pour souris et tactile, aide et réglages repliés, commandes tactiles selon pointeur. Le clavier et les raccourcis souris restent disponibles. Mur 4,25 × 2,79, soit environ 1,5 fois la hauteur nominale du mannequin (1,86). Projection 2,64 × 1,98 (4:3) ; faisceau recalé. Physique et mannequins inchangés. Validation navigateur et déploiement à vérifier.
