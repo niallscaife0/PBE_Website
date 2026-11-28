@@ -1,0 +1,2 @@
+# Animation de marche
+Cycle procédural piloté par la distance réellement parcourue, alternance des jambes, flexion du genou par cinématique inverse à deux segments, soulèvement du pied et retour progressif à la pose de repos. Fonctionne pour les trois silhouettes. Le bras contrôlé, la caméra et la physique restent indépendants. Animation stylisée, pas de capture de mouvement ni de verrouillage exact des pieds au sol. À vérifier : marche avant/arrière/latérale, arrêt, limites de déplacement, reset, changement de figure.

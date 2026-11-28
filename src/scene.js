@@ -48,10 +48,20 @@ else if(drag==='pan'){const scale=5/(host.clientHeight*zoom);const right=new T.V
 renderer.domElement.style.cursor=drag?'grabbing':'crosshair';});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>drag=null);
 function moveBody(horizontal,forward,dt){const right=new T.Vector3(Math.cos(az),0,-Math.sin(az)),front=new T.Vector3(-Math.sin(az),0,-Math.cos(az));const d=right.multiplyScalar(horizontal).addScaledVector(front,forward);if(d.lengthSq()>1)d.normalize();state.bodyX=clamp(state.bodyX+d.x*dt*1.45,-.4,2.8);state.bodyZ=clamp(state.bodyZ+d.z*dt*1.45,1.65,2.65);}
+let gaitPhase=0,gaitBlend=0,gaitX=0,gaitZ=-1,lastBodyX=state.bodyX,lastBodyZ=state.bodyZ;
+function animateWalk(dt){
+ const dx=state.bodyX-lastBodyX,dz=state.bodyZ-lastBodyZ;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;
+ const distance=Math.hypot(dx,dz),speed=dt>0?distance/dt:0;
+ if(distance>1e-5&&distance<.15){gaitPhase=(gaitPhase+distance/.76*2*Math.PI)%(2*Math.PI);const c=Math.cos(state.yaw),sn=Math.sin(state.yaw);gaitX=(c*dx-sn*dz)/distance;gaitZ=(sn*dx+c*dz)/distance;}
+ const target=speed>.025&&distance<.15?Math.min(1,speed/.8):0;
+ gaitBlend+=(target-gaitBlend)*(1-Math.exp(-dt*13));if(gaitBlend<.005)gaitBlend=0;
+ mannequin.walk(gaitPhase,gaitBlend,gaitX,gaitZ);
+}
+function resetWalk(){gaitPhase=gaitBlend=0;lastBodyX=state.bodyX;lastBodyZ=state.bodyZ;mannequin.walk(0,0,0,-1);}
 function adjustZoom(factor){zoom=clamp(zoom*factor,.55,2.5);cameraUpdate();}
 renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.55,2.5);cameraUpdate();},{passive:false});
 resetCamera();
 function resize(){const w=host.clientWidth,h=host.clientHeight;const half=Math.max(2.8,4.6*h/w);cam.left=-half*w/h;cam.right=half*w/h;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe(host);resize();
-return {sample,resetCamera,moveBody,adjustZoom,render(){if(oldConnected!==state.connected){cableUpdate();oldConnected=state.connected;}handUpdate();field.visible=edges.visible=state.field;field.material.opacity=state.detected?.21:.09;screen.visible=state.powered&&state.connected;beam.visible=state.powered;powerButton.material.color.set(state.powered?0x8fff99:0x369c80);screenTex.needsUpdate=true;screen.castShadow=false;beam.castShadow=false;field.castShadow=false;renderer.render(scene,cam);}};
+return {sample,resetCamera,resetWalk,moveBody,adjustZoom,render(dt=1/60){if(oldConnected!==state.connected){cableUpdate();oldConnected=state.connected;}handUpdate();animateWalk(dt);field.visible=edges.visible=state.field;field.material.opacity=state.detected?.21:.09;screen.visible=state.powered&&state.connected;beam.visible=state.powered;powerButton.material.color.set(state.powered?0x8fff99:0x369c80);screenTex.needsUpdate=true;screen.castShadow=false;beam.castShadow=false;field.castShadow=false;renderer.render(scene,cam);}};
 }
