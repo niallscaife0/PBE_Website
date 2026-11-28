@@ -1,0 +1,5 @@
+# Prototype 02 — observation, action et fidélité
+Décisions confirmées : déplacement du personnage, caméra mobile, passage des primitives vers mobilier standard et mannequin de magasin, esthétique finale différée.
+Contrôles : glisser fond = orbite frontale limitée ; molette = zoom ; Maj+glisser/clic droit = panoramique ; glisser corps = translation au sol ; glisser main = pose du bras ; curseur orientation = rotation du corps ; vue initiale indépendante du reset global.
+Mannequin procédural : volumes ellipsoïdes, segments effilés et articulations, bras de longueur bornée. Table stratifiée, pieds tubulaires, détails du projecteur et boîtier, ombres. Pas de modèle externe ni de texture photographique. Champ illustratif pyramidal, détection de la main en coordonnées monde ; pas de détection du corps entier ni de collisions générales. Les limites de translation évitent la table dans la configuration initiale. Physique inchangée.
+Tests manuels à faire : caméra ne modifie pas la détection ; translation et rotation modifient la main monde ; entrée/sortie, retour au repos ; manipulation indépendante ; zoom/pan/reset ; mobile ; lisibilité du mobilier.
